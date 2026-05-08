@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简易二维码生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        #qrcode-container {
+            margin-top: 25px;
+            text-align: center;
+        }
+        #qrcode {
+            display: inline-block;
+            padding: 10px;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .download-btn {
+            margin-top: 15px;
+            background-color: #10b981;
+        }
+        .download-btn:hover {
+            background-color: #059669;
+        }
+    </style>
+    <!-- 引入在线二维码生成库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>简易二维码生成器</h1>
+        <div class="input-group">
+            <label for="text-input">输入内容（网址/文字）：</label>
+            <input type="text" id="text-input" placeholder="请输入要生成二维码的内容，比如你的网址">
+        </div>
+        <button onclick="generateQRCode()">生成二维码</button>
+        
+        <div id="qrcode-container" style="display: none;">
+            <div id="qrcode"></div>
+            <button class="download-btn" onclick="downloadQRCode()">下载二维码图片</button>
+        </div>
+    </div>
+
+    <script>
+        let qrCanvas = null;
+
+        function generateQRCode() {
+            const text = document.getElementById('text-input').value.trim();
+            if (!text) {
+                alert('请输入要生成二维码的内容！');
+                return;
+            }
+
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = ''; // 清空之前的二维码
+
+            // 生成二维码
+            QRCode.toCanvas(text, { width: 200, margin: 2 }, function (error, canvas) {
+                if (error) {
+                    console.error(error);
+                    alert('生成二维码失败，请重试！');
+                    return;
+                }
+                qrCanvas = canvas;
+                qrContainer.appendChild(canvas);
+                document.getElementById('qrcode-container').style.display = 'block';
+            });
+        }
+
+        function downloadQRCode() {
+            if (!qrCanvas) {
+                alert('请先生成二维码！');
+                return;
+            }
+            // 下载二维码图片
+            const link = document.createElement('a');
+            link.download = 'qrcode.png';
+            link.href = qrCanvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
